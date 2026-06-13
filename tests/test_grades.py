@@ -1,14 +1,5 @@
 import pytest
-from src.grades import Student, Gradebook
-
-@pytest.fixture
-def student():
-    return Student("Alex", "1")
-
-@pytest.fixture
-def gradebook():
-    return Gradebook()
-
+from src.grades import Student
 
 def test_create_student_with_valid_name_and_ID(student):
     """Студент создаётся с правильным именем и ID"""
@@ -35,22 +26,11 @@ def test_add_grade_successfully(student):
     assert student.grades['PE'][0] == 5
 
 
-def test_add_grade_less_than_one_raises_error(student):
-    """Нельзя добавить оценку меньше 1"""
+@pytest.mark.parametrize("test_input", [-2, 10, 0], ids=["negative", "too_high", "zero"])
+def test_invalid_grades_raise_value_error(test_input, student):
+    """Нельзя добавить оценку вне диапазона 1-5"""
     with pytest.raises(ValueError):
-        student.add_grade("Math", -2)
-
-
-def test_add_grade_greater_than_five_raises_error(student):
-    """Нельзя добавить оценку больше 5"""
-    with pytest.raises(ValueError):
-        student.add_grade("Music", 10)
-
-
-def test_add_grade_zero_raises_error(student):
-    """Нельзя добавить оценку равную 0"""
-    with pytest.raises(ValueError):
-        student.add_grade("Physics", 0)
+        student.add_grade("Physics", test_input)
 
 
 def test_get_subject_average_is_correct(student):
